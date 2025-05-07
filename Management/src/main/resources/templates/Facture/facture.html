@@ -16,110 +16,7 @@
       .logo {
         width: 40px;
         }
-    /* Backdrop */
-    #modalBackdrop {
-      /* déjà en fixed inset-0 z-30 flex */
-      background-color: rgba(0, 0, 0, 0.6);
-    }
-
-    /* Modal container */
-    #modal {
-      /* Taille et centrage */
-      max-width: 28rem;         /* ~448px */
-      width: 100%;
-      margin: auto;
-      padding: 1.5rem;          /* 24px */
-      border-radius: 0.75rem;   /* 12px */
-      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-      /* Animation d’apparition */
-      transform: translateY(1rem);
-      transition: transform 0.2s ease-out, opacity 0.2s ease-out;
-      opacity: 0;
-    }
-    #modalBackdrop.active #modal {
-      transform: translateY(0);
-      opacity: 1;
-    }
-
-    /* Header (close button) */
-    #modal header {
-      display: flex;
-      justify-content: flex-end;
-    }
-    #modal header button {
-      width: 2rem;   /* 32px */
-      height: 2rem;
-      line-height: 2rem;
-      text-align: center;
-      border-radius: 9999px;
-      transition: background-color 0.2s;
-    }
-    #modal header button:hover {
-      background-color: rgba(0,0,0,0.05);
-    }
-
-    /* Title */
-    #modal .perso > p {
-      margin-bottom: 1.25rem;  /* 20px */
-      font-size: 1.125rem;     /* 18px */
-      text-align: center;
-    }
-
-    /* Form groups spacing */
-    #modal .perso label {
-      display: block;
-      margin-top: 1rem;        /* 16px */
-    }
-    #modal .perso .flex.gap-4 {
-      gap: 1rem;               /* 16px entre colonnes */
-    }
-
-    /* Inputs/selects full width et focus */
-    #modal input.form-input,
-    #modal select.form-select {
-      width: 100%;
-      padding: 0.5rem;         /* 8px */
-      border-radius: 0.375rem; /* 6px */
-      border: 1px solid #d1d5db; /* gray-300 */
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    #modal input:focus,
-    #modal select:focus {
-      border-color: #7c3aed;   /* purple-600 */
-      box-shadow: 0 0 0 2px rgba(124,58,237,0.2);
-      outline: none;
-    }
-
-    /* Slider */
-    #modal input[type="range"] {
-      flex: 1;
-      height: 0.25rem;         /* 4px */
-      background: #e5e7eb;     /* gray-200 */
-      border-radius: 9999px;
-      accent-color: #7c3aed;   /* purple-600 for slider thumb */
-    }
-
-    /* Bouton Payer */
-    #payerBtn {
-      display: block;
-      width: 100%;
-      padding: 0.75rem;         /* 12px */
-      font-size: 1rem;          /* 16px */
-      border-radius: 0.5rem;    /* 8px */
-      background-color: #7c3aed;   /* purple-600 */
-      color: #fff;
-      font-weight: 600;
-      text-align: center;
-      transition: background-color 0.2s, box-shadow 0.2s;
-      margin: 1.5rem 0 0 0;     /* top spacing */
-    }
-    #payerBtn:hover {
-      background-color: #6b21a8; /* purple-700 */
-    }
-    #payerBtn:focus {
-      outline: none;
-      box-shadow: 0 0 0 3px rgba(124,58,237,0.4);
-    }
+   
 </style>
 
     </style>
@@ -368,9 +265,10 @@
                 if (facture.status.toLowerCase() === "unpaid" || facture.status.toLowerCase() === "partly paid" ) {
                   editButtonHTML = `
                     <button class="openModalBtn flex items-center justify-between px-2 py-2 text-sm font-medium leading-5 text-purple-600 rounded-lg dark:text-gray-400 focus:outline-none focus:shadow-outline-gray" aria-label="Edit" style="margin-top:10px;" data-facture-outstandingAmount="${facture.outstandingAmount}" data-facture-supplierName="${facture.supplierName}" data-facture-name="${facture.name}">
-                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M2 4a2 2 0 012-2h16a2 2 0 012 2v3H2V4zm0 5h20v11a2 2 0 01-2 2H4a2 2 0 01-2-2V9zm4 5a1 1 0 000 2h4a1 1 0 100-2H6z" />
-                      </svg>                      
+                      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z" />
+                        <path d="M20.71 7.04a1 1 0 010 1.41l-2.34 2.34-3.75-3.75 2.34-2.34a1 1 0 011.41 0l2.34 2.34z" />
+                      </svg>                    
                     </button>
                   `;
                 }                

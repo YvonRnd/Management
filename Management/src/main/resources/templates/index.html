@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | ERP Next</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/assets/vendors/mdi/css/materialdesignicons.min.css}">
+    <link rel="stylesheet" th:href="@{/assets/vendors/font-awesome/css/font-awesome.min.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <!-- Toastr CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"/>
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" th:href="@{/assets/css/style.css}">
+
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary: #5e72e4;
+            --accent: #667eea;
+            --bg: #f5f7fa;
+            --text: #2d3748;
+            --text-light: #718096;
+            --error: #f56565;
+            --success: #48bb78;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--bg), #c3cfe2);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 420px;
+            overflow: hidden;
+            animation: fadeIn 1s;
+        }
+
+        .auth-header {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .auth-header img {
+            height: 50px;
+            filter: brightness(0) invert(1);
+            margin-bottom: 10px;
+        }
+
+        .auth-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-control {
+            width: 100%;
+            height: 45px;
+            padding-left: 40px;
+            padding-right: 10px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(94, 114, 228, 0.2);
+        }
+
+        .form-icon {
+            position: absolute;
+            top: 50%;
+            left: 12px;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+
+        .btn-login {
+            width: 100%;
+            height: 45px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .btn-login:hover {
+            box-shadow: 0 8px 20px rgba(94, 114, 228, 0.3);
+        }
+
+        .divider {
+            text-align: center;
+            color: var(--text-light);
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .divider::before { left: 0; }
+        .divider::after { right: 0; }
+
+        .btn-social {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 45px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-facebook {
+            background: #3b5998;
+            color: white;
+        }
+
+        .btn-facebook:hover {
+            background: #344e86;
+        }
+
+        .auth-footer {
+            text-align: center;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+
+        .auth-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .auth-link:hover {
+            text-decoration: underline;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            animation: spin 1s linear infinite;
+            display: none;
+            margin-left: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-card">
+        <div class="auth-header">
+            <img th:src="@{/assets/images/logo.svg}" alt="ERP Next Logo">
+            <h3>Welcome to ERP Next</h3>
+            <p>Sign in to access your dashboard</p>
+        </div>
+        <div class="auth-body">
+            <form th:action="@{/login}" method="post" id="loginForm">
+
+                 <!-- Bloc d'erreur -->
+                <div th:if="${error}" class="error-message">
+                    <i class="fas fa-exclamation-circle" style="margin-right: 10px;"></i>
+                    <p style="margin: 0;" th:text="${error}"></p>
+                </div>
+
+                <!-- Username -->
+                <div class="form-group">
+                    <i class="mdi mdi-account-outline form-icon"></i>
+                    <input type="text" class="form-control" id="username" name="usr" placeholder="erpnext@gmail.com" required>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <i class="mdi mdi-lock-outline form-icon"></i>
+                    <input type="password" class="form-control" id="password" name="pwd" placeholder="......." required>
+                    <div style="text-align: right; font-size: 13px; margin-top: 5px;">
+                        <a href="#" class="auth-link">Forgot password?</a>
+                    </div>
+                </div>
+
+                <!-- Remember me -->
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="remember-me"> Remember me
+                    </label>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="btn-login" id="loginButton">
+                    <span id="buttonText">Sign In</span>
+                    <span id="buttonSpinner" class="spinner"></span>
+                </button>
+
+                <!-- Divider -->
+                <div class="divider">OR CONNECT WITH</div>
+
+                <!-- Facebook Login -->
+                <a th:href="@{/oauth2/authorization/facebook}" class="btn-social btn-facebook">
+                    <i class="mdi mdi-facebook"></i> Facebook
+                </a>
+
+                <!-- Register link -->
+                <div class="auth-footer">
+                    Don't have an account? <a th:href="@{/register}" class="auth-link">Create one</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- jQuery + Toastr -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    <!-- Scripts -->
+    <script>
+        $('#loginForm').on('submit', function() {
+            $('#buttonText').text('Signing in...');
+            $('#buttonSpinner').show();
+        });
+
+        $('.form-control').on('focus blur', function() {
+            const color = $(this).is(':focus') ? 'var(--primary)' : 'var(--text-light)';
+            $(this).siblings('.form-icon').css('color', color);
+        });
+
+        // Toastr Notifications
+        $(document).ready(function () {
+            const error = $('#error-toast').data('error');
+            const logout = $('#logout-toast').data('logout');
+
+            if (error !== undefined) {
+                toastr.error("Nom d'utilisateur ou mot de passe incorrect", "Erreur de connexion", {
+                    closeButton: true,
+                    progressBar: true,
+                    timeOut: 5000
+                });
+            }
+
+            if (logout !== undefined) {
+                toastr.success("Vous avez été déconnecté avec succès", "Déconnexion", {
+                    closeButton: true,
+                    progressBar: true,
+                    timeOut: 4000
+                });
+            }
+        });
+    </script>
+</body>
+</html>

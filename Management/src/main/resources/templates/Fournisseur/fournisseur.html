@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>ERP Next</title>
+    <link rel="stylesheet" href="/assets/Windy/public/assets/css/tailwind.output.css" />
+    <script src="/assets/js/sweetAlert.min.js"></script>
+    <script src="/assets/Windy/public/assets/js/init-alpine.js"></script>
+    <script src="/assets/Windy/public/assets/js/focus-trap.js" defer></script>
+    
+    <link rel="stylesheet" th:href="@{/assets/vendors/feather/feather.css}">
+    <link rel="stylesheet" th:href="@{/assets/vendors/mdi/css/materialdesignicons.min.css}">
+    <link rel="stylesheet" th:href="@{/assets/vendors/ti-icons/css/themify-icons.css}">
+    <link rel="stylesheet" th:href="@{/assets/vendors/font-awesome/css/font-awesome.min.css}">
+    <link rel="stylesheet" th:href="@{/assets/vendors/typicons/typicons.css}">
+    <link rel="stylesheet" th:href="@{/assets/vendors/simple-line-icons/css/simple-line-icons.css}">
+    <link rel="stylesheet" th:href="@{/assets/vendors/css/vendor.bundle.base.css}">
+    <link rel="stylesheet" th:href="@{/assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/style.css}">
+    <link rel="shortcut icon" th:href="@{/assets/images/favicon.png}" />
+    <style>
+      #styleDeconnexion{
+        position: fixed;
+        top: 95vh;
+        left: 1vw;
+      }
+      .logo {
+        width: 40px;
+      }
+      .progress-bar {
+        width: 100%;
+        height: 8px;
+        background-color: #e0e0e0;
+        border-radius: 9999px; /* Bord arrondi */
+        overflow: hidden;
+        margin-left: -15px;
+      }
+      .progress {
+        height: 100%;
+        border-radius: 9999px; /* Bord arrondi */
+      }
+
+      #modalBackdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+  }
+
+  /* Conteneur de la modal */
+  #modal {
+    max-width: 28rem;        /* ~448px */
+    width: 100%;
+    margin: auto;
+    padding: 1.5rem;         /* 24px */
+    border-radius: 0.75rem;  /* 12px */
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    transform: translateY(1rem);
+    transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+    opacity: 0;
+  }
+  #modalBackdrop.active #modal {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* En‑tête (bouton fermer) */
+  #modal header {
+    display: flex;
+    justify-content: flex-end;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #e5e7eb; /* gray-200 */
+  }
+  #modal header button {
+    width: 2rem;   /* 32px */
+    height: 2rem;
+    border-radius: 9999px;
+    transition: background-color 0.2s;
+  }
+  #modal header button:hover {
+    background-color: rgba(0,0,0,0.05);
+  }
+
+  /* Titre de la modal */
+  #modal .perso > p {
+    margin: 0.75rem 0 1rem;  /* haut/bas */
+    font-size: 1.125rem;     /* 18px */
+    text-align: center;
+  }
+
+  /* Zone de contenu scrollable */
+  #modal .CHANGEMENTICI {
+    max-height: 22rem;       /* ~352px */
+    overflow-y: auto;
+    padding-right: 0.5rem;   /* espace pour la scrollbar */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(124,58,237,0.5) rgba(229,231,235,0.3);
+  }
+  /* WebKit scrollbar */
+  #modal .CHANGEMENTICI::-webkit-scrollbar {
+    width: 6px;
+  }
+  #modal .CHANGEMENTICI::-webkit-scrollbar-track {
+    background: #e5e7eb;
+    border-radius: 9999px;
+  }
+  #modal .CHANGEMENTICI::-webkit-scrollbar-thumb {
+    background-color: rgba(124,58,237,0.5);
+    border-radius: 9999px;
+  }
+
+  /* Espacements internes des labels générés */
+  #modal .CHANGEMENTICI label {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1rem;
+    gap: 0.5rem;
+  }
+
+  /* Inputs et icônes */
+  #modal .CHANGEMENTICI input {
+    padding: 0.5rem;         /* 8px */
+    border: 1px solid #d1d5db; /* gray-300 */
+    border-radius: 0.375rem; /* 6px */
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  #modal .CHANGEMENTICI input:focus {
+    border-color: #7c3aed;   /* purple-600 */
+    box-shadow: 0 0 0 2px rgba(124,58,237,0.2);
+    outline: none;
+  }
+
+  /* Bouton “Modifier” si présent */
+  #modal #modifierBtn,
+  #modal button.mt-4 {
+    display: block;
+    width: 100%;
+    margin-top: 1rem;
+    padding: 0.75rem;         /* 12px */
+    font-size: 1rem;          /* 16px */
+    border-radius: 0.5rem;    /* 8px */
+    background-color: #7c3aed;   /* purple-600 */
+    color: #fff;
+    font-weight: 600;
+    text-align: center;
+    transition: background-color 0.2s, box-shadow 0.2s;
+  }
+  #modal #modifierBtn:hover,
+  #modal button.mt-4:hover {
+    background-color: #6b21a8; /* purple-700 */
+  }
+  #modal #modifierBtn:focus,
+  #modal button.mt-4:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.4);
+  }
+    </style>
+
+    
+  </head>
+  <body>
+    <body class="with-welcome-text">
+      <div class="container-scroller">
+        
+        <!-- partial:partials/_navbar.html -->
+        <div th:replace="~{partials/_navbar :: navbar(${user})}"></div>
+        
+        <!-- partial -->
+        <div class="container-fluid page-body-wrapper">
+          <!-- partial:partials/_sidebar.html -->
+          <div th:replace="~{partials/_sidebar :: sidebar}"></div>
+          
+          <!-- partial -->
+          <div class="main-panel">
+
+
+      
+          <!-- Main Content -->
+          <div class="main-panel">
+            <div class="content-wrapper">
+              <div class="row">
+
+                <label class="mb-4 block mt-4 text-sm">
+                  <span class="text-gray-700 dark:text-gray-400">
+                    Liste des fournisseurs disponibles dans ERPNext.
+                  </span>
+                  <select id="supplierSelect" class="block w-full mt-2 text-sm dark:text-gray-300 dark:border-gray-600 dark:bg-gray-700 form-select focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:focus:shadow-outline-gray" style="max-height: 200px; overflow-y: auto;">
+                    <option value="" disabled selected>Choisissez un fournisseur</option>
+                    <!-- Boucle sur les fournisseurs -->
+                    <th:block th:each="supplier : ${Suppliers}">
+                        <option th:value="${supplier.name}" th:text="${supplier.name}"></option>
+                    </th:block>
+                  </select>
+                </label>
+
+                <!-- table liste de commande -->
+                <div class="col-lg-12 grid-margin stretch-card">
+                  <div class="card">
+                    <div class="card-body">
+                      <h4 class="card-title">Quotation</h4>
+                      <p class="card-description">quote <code>.request</code></p>
+                      <div class="table-responsive">
+                        <table class="w-full whitespace-no-wrap" id="supplierTableCommande">
+                          <thead>
+                            <tr class="text-xs font-semibold tracking-wide text-left text-gray-500 uppercase border-b dark:border-gray-700 bg-gray-50 dark:text-gray-400 dark:bg-gray-800">
+                              <th class="px-4 py-3">Fournisseur</th>
+                              <th class="px-4 py-3">Statut</th>
+                              <th class="px-4 py-3">Date</th>
+                              <th class="px-4 py-3">Total</th>
+                              <th class="px-4 py-3">Payer</th>
+                              <th class="px-4 py-3">Reçu</th>
+                              <th class="px-4 py-3">IDENTIFIANT</th>
+                            </tr>
+                          </thead>
+                          <tbody class="bg-white divide-y dark:divide-gray-700 dark:bg-gray-800">
+                          </tbody>
+                        </table>
+                      </div>
+                      <div class="grid px-4 py-3 text-xs font-semibold tracking-wide text-gray-500 uppercase border-t dark:border-gray-700 bg-gray-50 sm:grid-cols-9 dark:text-gray-400 dark:bg-gray-800">
+                        <span class="flex items-center col-span-3" id="nom-fournisseur">
+
+                        </span>
+                        <span class="col-span-2"></span>
+                      </div>
+                    </div>
+
+                    <!-- Devis Table -->
+                    <div class="col-lg-12 grid-margin stretch-card">
+                      <div class="card">
+                        <div class="card-body">
+                          <h4 class="card-title">Devis du fournisseur sélectionné</h4>
+                          <p class="card-description">Liste dynamique via <code>AJAX</code></p>
+                          <div class="table-responsive">
+                          <table class="w-full whitespace-no-wrap" id="supplierTableDevis">
+                            <thead>
+                              <tr class="text-xs font-semibold tracking-wide text-left text-gray-500 uppercase border-b dark:border-gray-700 bg-gray-50 dark:text-gray-400 dark:bg-gray-800">
+                                <th class="px-4 py-3">Fournisseur</th>
+                                <th class="px-4 py-3">Statut</th>
+                                <th class="px-4 py-3">Date</th>
+                                <th class="px-4 py-3">Caisse valable</th>
+                                <th class="px-4 py-3">Total</th>
+                                <th class="px-4 py-3">IDENTIFIANT</th>
+                                <th class="px-4 py-3">Actions</th>
+                              </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y dark:divide-gray-700 dark:bg-gray-800">
+
+                            </tbody>
+                          </table>
+                        </div>
+                        <div class="grid px-4 py-3 text-xs font-semibold tracking-wide text-gray-500 uppercase border-t dark:border-gray-700 bg-gray-50 sm:grid-cols-9 dark:text-gray-400 dark:bg-gray-800">
+                          <span class="flex items-center col-span-3" id="nom-fournisseurDevis">
+                          </span>
+                          <span class="col-span-2"></span>
+                        </div>
+                      </div>
+          </div>
+        </main>
+      </div>
+
+            <!-- partial:partials/_footer.html -->
+            <div th:replace="~{partials/_footer :: footer}"></div>
+
+    <!-- Modal backdrop. This what you want to place close to the closing body tag -->
+    <div id="modalBackdrop" class="fixed inset-0 z-30 flex items-end bg-black bg-opacity-50 sm:items-center sm:justify-center" style="display: none;">
+      <!-- Modal -->
+      <div class="w-full px-6 py-4 overflow-hidden bg-white rounded-t-lg dark:bg-gray-800 sm:rounded-lg sm:m-4 sm:max-w-xl" role="dialog" id="modal">
+        <!-- Remove header if you don't want a close icon. Use modal body to place modal tile. -->
+        <header class="flex justify-end">
+          <button id="closeModalBtn" class="inline-flex items-center justify-center w-6 h-6 text-gray-400 transition-colors duration-150 rounded dark:hover:text-gray-200 hover:text-gray-700" aria-label="close">
+            <svg
+              class="w-4 h-4"
+              fill="currentColor"
+              viewBox="0 0 20 20"
+              role="img"
+              aria-hidden="true"
+            >
+              <path
+                d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                clip-rule="evenodd"
+                fill-rule="evenodd"
+              ></path>
+            </svg>
+          </button>
+        </header>
+        <!-- Modal body -->
+        <div class="mt-4 mb-6 perso">
+          <!-- Modal title -->
+          <p class="mb-2 text-lg font-semibold text-gray-700 dark:text-gray-300">
+            Modification des prix d'items :
+          </p>
+          <!-- Label dynamique -->
+          <div class="text-sm text-gray-700 dark:text-gray-400 CHANGEMENTICI" style="max-height: 400px; overflow-y: auto;">
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- End of modal backdrop -->
+
+
+
+
+      <script th:inline="javascript">
+        document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+
+        function openModal(name) {
+          fetch(`/api/ItemsBySupQuota?name=${name}`)
+            .then(response => response.json())
+            .then(data => {
+              if (data && Array.isArray(data)) {
+                const modalBody = document.querySelector("#modal .CHANGEMENTICI");
+                modalBody.innerHTML = ''; // Vider le contenu existant
+        
+                data.forEach(item => {
+                  const itemName = item["item_code"] || "Nom non spécifié"; 
+                  const itemQuantity = item["qty"] || 0;
+                  const itemTotal = item["qty"] * item["rate"];
+        
+                  // Créer la structure du label
+                  const labelElement = document.createElement("label");
+                  labelElement.classList.add("block", "text-sm");
+                  labelElement.style.marginTop = "15px";
+        
+                  // Créer la structure pour le texte
+                  const labelContent = document.createElement("div");
+                  labelContent.classList.add("flex", "items-center", "justify-between");
+        
+                  // Nom de l'item
+                  const itemNameSpan = document.createElement("span");
+                  itemNameSpan.classList.add("text-gray-700", "dark:text-gray-400");
+                  itemNameSpan.textContent = itemName;
+        
+                  // Quantité de l'item
+                  const itemQuantitySpan = document.createElement("span");
+                  itemQuantitySpan.classList.add("text-gray-500", "dark:text-gray-400");
+                  itemQuantitySpan.textContent = `Quantité: ${itemQuantity} (Total: ${itemTotal} $)`;
+        
+                  // Ajouter les spans au conteneur
+                  labelContent.appendChild(itemNameSpan);
+                  labelContent.appendChild(itemQuantitySpan);
+        
+                  // Champ de saisie avec l'icône
+                  const inputContainer = document.createElement("div");
+                  inputContainer.classList.add("relative", "text-gray-500", "focus-within:text-purple-600", "dark:focus-within:text-purple-400");
+        
+                  const inputElement = document.createElement("input");
+                  inputElement.classList.add("block", "w-full", "pl-10", "mt-1", "text-sm", "text-black", "dark:text-gray-300", "dark:border-gray-600", "dark:bg-gray-700", "focus:border-purple-400", "focus:outline-none", "focus:shadow-outline-purple", "dark:focus:shadow-outline-gray", "form-input");
+                  inputElement.value = item["rate"] || ""; 
+                  inputElement.setAttribute("name", item["item_code"]);
+        
+                  // Ajouter l'icône
+                  const iconContainer = document.createElement("div");
+                  iconContainer.classList.add("absolute", "inset-y-0", "flex", "items-center", "ml-3", "pointer-events-none");
+        
+                  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                  icon.setAttribute("class", "w-5 h-5");
+                  icon.setAttribute("aria-hidden", "true");
+                  icon.setAttribute("fill", "none");
+                  icon.setAttribute("stroke-linecap", "round");
+                  icon.setAttribute("stroke-linejoin", "round");
+                  icon.setAttribute("stroke-width", "2");
+                  icon.setAttribute("viewBox", "0 0 24 24");
+                  icon.setAttribute("stroke", "currentColor");
+        
+                  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                  path.setAttribute("d", "M12 1v22M17 5H9.5a3.5 3.5 0 000 7H14a3.5 3.5 0 010 7H6");
+                  icon.appendChild(path);
+        
+                  // Ajouter l'icône au conteneur
+                  iconContainer.appendChild(icon);
+        
+                  // Ajouter l'icône et l'input à leur conteneur respectif
+                  inputContainer.appendChild(inputElement);
+                  inputContainer.appendChild(iconContainer);
+        
+                  // Ajouter tout au label
+                  labelElement.appendChild(labelContent);
+                  labelElement.appendChild(inputContainer);
+        
+                  // Ajouter le label à la zone du modal
+                  modalBody.appendChild(labelElement);
+                });
+
+                const modifyButton = document.createElement("button");
+                modifyButton.classList.add("mt-4", "px-6", "py-2", "bg-purple-600", "text-white", "rounded-lg", "hover:bg-purple-700", "focus:outline-none", "focus:ring-2", "focus:ring-purple-400");
+                modifyButton.textContent = "Modifier";
+
+                // Vous pouvez ajouter une action pour le bouton ici
+                modifyButton.addEventListener("click", () => {
+                  const inputs = document.querySelectorAll("#modal input");
+                  const updates = [];
+                
+                  inputs.forEach(input => {
+                    const itemCode = input.name;
+                    const newRate = parseFloat(input.value);
+                
+                    if (itemCode && !isNaN(newRate)) {
+                      updates.push({
+                        itemCode: itemCode,
+                        newRate: newRate
+                      });
+                    }
+                  });
+
+                  const quotationName = name;
+                  fetch(`/api/updateItemsPrices?quotationName=${encodeURIComponent(quotationName)}`, {
+                    method: "PUT",
+                    headers: {
+                      "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(updates)
+                  })
+                  .then(response => {
+                    if (!response.ok) {
+                      throw new Error("Échec de la mise à jour");
+                    }
+                    return response.text();
+                  })
+                  .then(data => {
+                    closeModal();
+                    swal("Succès", "Prix mis à jour avec succès !", "success").then(() => {
+                      const select = document.getElementById("supplierSelect");
+                      // Re-déclenche manuellement l'événement "change" pour rafraîchir les données
+                      select.dispatchEvent(new Event("change"));
+                    });
+                  })
+                  .catch(error => {
+                    swal("Erreur", "Erreur lors de la mise à jour des prix.", "error");
+                  });
+                });
+
+                modalBody.appendChild(modifyButton);
+              }
+            })
+            .catch(error => {
+              console.error("Erreur lors de la récupération des items :", error);
+            });
+        
+          const modalBackdrop = document.getElementById("modalBackdrop");
+          modalBackdrop.style.display = "flex"; // Affiche le modal
+        }
+        
+        function closeModal() {
+          const modalBackdrop = document.getElementById("modalBackdrop");
+          modalBackdrop.style.display = "none"; // Masque le modal
+        }
+        
+
+
+
+        document.getElementById("supplierSelect").addEventListener("change", function(event) {
+          const selectedSupplier = event.target.value;
+          if (!selectedSupplier) return;
+
+          document.getElementById("nom-fournisseur").textContent = "LES COMMANDES DE "+selectedSupplier;
+          document.getElementById("nom-fournisseurDevis").textContent = "LES DEMANDES DE DEVIS EFFECTUER PAR "+selectedSupplier;
+
+          /********************************** Pour le table commande ****************************************/
+          const tbody = document.querySelector("#supplierTableCommande tbody");
+          tbody.innerHTML = ''; // Vide le tableau avant d'ajouter de nouvelles lignes
+        
+          let urlCommande = `/api/filtreSupplier?supplier=${encodeURIComponent(selectedSupplier)}`;
+        
+          fetch(urlCommande, {
+            method: "GET",
+          })
+            .then(response => {
+              if (!response.ok) throw new Error("Erreur lors du chargement des données");
+              return response.json();
+            })
+            .then(data => {
+              if (!data || data.length === 0) {
+                // Si les données sont nulles ou vides, afficher un message informatif
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-gray-500">Aucune donnée disponible pour ce fournisseur.</td></tr>`;
+                return;
+              }
+        
+              // Si des données sont présentes, on les affiche
+              data.forEach(commande => {
+                const tr = document.createElement("tr");
+                tr.className = "text-gray-700 dark:text-gray-400";
+                const billedColor = commande.perBilled > 0 ? '#00ff22' : '#929392'; // Vert si payé
+                const receivedColor = commande.perReceived > 0 ? '#00ff22' : '#929392'; // Vert si reçu
+                let statusClass = "text-gray-700 bg-gray-100 dark:text-gray-100 dark:bg-gray-700"; // Par défaut
+                switch (commande.status.toLowerCase()) {
+                  case "to receive":
+                    statusClass = "dark:text-white dark:bg-orange-600";
+                    break;
+                  case "to bill":
+                    statusClass = "text-purple-700 bg-purple-100 dark:text-purple-100 dark:bg-purple-700";
+                    break;
+                  case "completed":
+                    statusClass = "dark:bg-green-700 dark:text-green-100";
+                    break;
+                  case "cancelled":
+                    statusClass = "dark:text-red-100 dark:bg-red-700";
+                    break;
+                  case "draft":
+                    statusClass = "dark:text-gray-100 dark:bg-gray-700";
+                    break;
+                }
+
+        
+                tr.innerHTML = `
+                  <td class="px-4 py-3">
+                    <div class="flex items-center text-sm">
+                      <div class="relative hidden w-8 h-8 mr-3 rounded-full md:block">
+                        <div class="mt-1 w-10 h-10 flex items-center justify-center rounded-full bg-purple-500 text-white font-bold text-sm uppercase shadow-md shadow-gray-500">
+                          <span>${commande.supplierName.substring(0, 2).toUpperCase()}</span>
+                        </div>
+                      </div>
+                      <div>
+                        <p class="font-semibold">${commande.supplierName}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 text-xs">
+                    <span class="px-2 py-1 font-semibold leading-tight text-green-700 bg-green-100 rounded-full ${statusClass}">
+                      ${commande.status}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-sm">${commande.modified}</td>
+                  <td class="px-4 py-3 text-sm">${commande.total} $</td>
+                  <td class="px-4 py-3 text-sm" style="width:88px;">
+                    <div class="progress-bar">
+                      <div class="progress" style="width: 100%; background-color: ${billedColor};"></div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 text-sm">
+                    <div class="progress-bar">
+                      <div class="progress" style="width: 100%; background-color: ${receivedColor};"></div>
+                    </div>
+                  </td>                  
+                  <td class="px-4 py-3 text-sm">${commande.name}</td>
+                `;
+        
+                tbody.appendChild(tr);
+              });
+            })
+            .catch(error => {
+              console.error("Erreur :", error);
+              tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-red-500">Erreur de chargement des données. Veuillez réessayer plus tard.</td></tr>`;
+            });
+          /********************************** Fin ****************************************/
+
+          /********************************** Pour le table de devis ****************************************/
+          const tbodyDevis = document.querySelector("#supplierTableDevis tbody");
+          tbodyDevis.innerHTML = ''; 
+        
+          let urlDevis = `/api/filtreDevis?supplier=${encodeURIComponent(selectedSupplier)}`;
+        
+          fetch(urlDevis, {
+            method: "GET",
+          })
+            .then(response => {
+              if (!response.ok) throw new Error("Erreur lors du chargement des données");
+              return response.json();
+            })
+            .then(data => {
+              if (!data || data.length === 0) {
+                // Si les données sont nulles ou vides, afficher un message informatif
+                tbodyDevis.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-gray-500">Aucune donnée disponible pour ce fournisseur.</td></tr>`;
+                return;
+              }
+        
+              // Si des données sont présentes, on les affiche
+              data.forEach(devis => {
+                const tr = document.createElement("tr");
+                tr.className = "text-gray-700 dark:text-gray-400";
+                let statusClass = "text-gray-700 bg-gray-100 dark:text-gray-100 dark:bg-gray-700";
+
+                switch (devis.status.toLowerCase()) {
+                  case "draft":
+                    statusClass = "dark:text-gray-100 dark:bg-gray-700";
+                    break;
+                  case "submitted":
+                    statusClass = "dark:bg-green-700 dark:text-green-100";
+                    break;
+                  case "stopped":
+                    statusClass = "dark:text-white dark:bg-orange-600";
+                    break;
+                  case "cancelled":
+                    statusClass = "dark:text-red-100 dark:bg-red-700";
+                    break;
+                  case "expired":
+                    statusClass = "dark:bg-green-700 dark:text-green-100";
+                    break;
+                }
+                
+                let editButtonHTML = '<td class="px-4 py-3 text-sm"></td>';
+
+                if (devis.status.toLowerCase() === "draft") {
+                  editButtonHTML = `
+                    <button class="openModalBtn flex items-center justify-between px-2 py-2 text-sm font-medium leading-5 text-purple-600 rounded-lg dark:text-gray-400 focus:outline-none focus:shadow-outline-gray" aria-label="Edit" style="margin-top:10px;" data-supplier="${devis.name}">
+                      <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"></path>
+                      </svg>
+                    </button>
+                  `;
+                }                
+
+                tr.innerHTML = `
+                  <td class="px-4 py-3">
+                    <div class="flex items-center text-sm">
+                      <div class="relative hidden w-8 h-8 mr-3 rounded-full md:block">
+                        <div class="mt-1 w-10 h-10 flex items-center justify-center rounded-full bg-purple-500 text-white font-bold text-sm uppercase shadow-md shadow-gray-500">
+                          <span>${devis.supplierName.substring(0, 2).toUpperCase()}</span>
+                        </div>
+                      </div>
+                      <div>
+                        <p class="font-semibold">${devis.supplierName}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 text-xs">
+                    <span class="px-2 py-1 font-semibold leading-tight text-green-700 bg-green-100 rounded-full ${statusClass}">
+                      ${devis.status}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-sm">${devis.transactionDate}</td>
+                  <td class="px-4 py-3 text-sm">${devis.validTill}</td>
+                  <td class="px-4 py-3 text-sm">${devis.grandTotal} $</td>                 
+                  <td class="px-4 py-3 text-sm">${devis.name}</td>
+                  ${editButtonHTML}
+                `;
+        
+                tbodyDevis.appendChild(tr);
+              });
+            })
+            .catch(error => {
+              console.error("Erreur :", error);
+              tbodyDevis.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-red-500">Erreur de chargement des données. Veuillez réessayer plus tard.</td></tr>`;
+            });
+          /********************************** Fin ****************************************/
+
+
+          tbodyDevis.addEventListener("click", function (event) {
+            if (event.target.closest(".openModalBtn")) {
+              const button = event.target.closest(".openModalBtn");
+              const name = button.getAttribute("data-supplier");
+              openModal(name);
+            }
+          });
+          
+        });
+        
+      </script>
+      
+  </body>
+</html>

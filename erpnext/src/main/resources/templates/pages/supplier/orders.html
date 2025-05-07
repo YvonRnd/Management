@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>ERP Next</title>
+
+  <!-- plugins:css -->
+  <link rel="stylesheet" th:href="@{/assets/vendors/feather/feather.css}">
+  <link rel="stylesheet" th:href="@{/assets/vendors/mdi/css/materialdesignicons.min.css}">
+  <link rel="stylesheet" th:href="@{/assets/vendors/ti-icons/css/themify-icons.css}">
+  <link rel="stylesheet" th:href="@{/assets/vendors/font-awesome/css/font-awesome.min.css}">
+  <link rel="stylesheet" th:href="@{/assets/vendors/typicons/typicons.css}">
+  <link rel="stylesheet" th:href="@{/assets/vendors/simple-line-icons/css/simple-line-icons.css}">
+  <link rel="stylesheet" th:href="@{/assets/vendors/css/vendor.bundle.base.css}">
+  <link rel="stylesheet" th:href="@{/assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.css}">
+  <link rel="stylesheet" th:href="@{/assets/css/style.css}">
+  <link rel="shortcut icon" th:href="@{/assets/images/favicon.png}" />
+</head>
+
+<body class="with-welcome-text">
+  <div class="container-scroller">
+    
+    <!-- Navbar -->
+    <div th:replace="~{partials/_navbar :: navbar(${user})}"></div>
+
+    <div class="container-fluid page-body-wrapper">
+      
+      <!-- Sidebar -->
+      <div th:replace="~{partials/_sidebar :: sidebar}"></div>
+
+      <!-- Main Content -->
+      <div class="main-panel">
+        <div class="content-wrapper">
+          <div class="row">
+
+            <!-- Table supplier -->
+            <div class="col-lg-6 grid-margin stretch-card">
+              <div class="card">
+                <div class="card-body">
+                  <h4 class="card-title">Supplier</h4>
+                  <p class="card-description">list <code>.table</code></p>
+                  <div class="table-responsive">
+                    <table class="table">
+                      <thead>
+                        <tr>
+                          <th>Supplier Name</th>
+                          <th>Supplier Group</th>
+                          <th>Supplier Types</th>
+                          <th>Email</th>
+                          <th>Owner</th>
+                          <th>Status</th>
+                          <th>Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr th:each="supplier : ${Suppliers}">
+                          <td th:text="${supplier.name}">Supplier</td>
+                          <td th:text="${supplier.supplierGroup}">...</td>
+                          <td th:text="${supplier.supplierType}">...</td>
+                          <td th:text="${supplier.emailId}">...</td>
+                          <td th:text="${supplier.owner}">...</td>
+                          <td>
+                            <label th:class="'badge badge-' + ${supplier.docstatus}" th:text="${supplier.docstatus}">Pending</label>
+                          </td>
+                          <td>
+                            <button type="button"
+                                    class="btn btn-sm btn-primary supplier-btn"
+                                    th:data-name="${supplier.name}">
+                              Start
+                            </button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Table Orders filtered by supplier -->
+            <div class="col-lg-12 grid-margin stretch-card">
+              <div class="card">
+                <div class="card-body">
+                  <h4 class="card-title">Quotation</h4>
+                  <p class="card-description">quote <code>.request</code></p>
+                  <div class="table-responsive">
+                    <table class="table table-striped">
+                      <thead>
+                        <tr>
+                          <th>Supplier</th>
+                          <th>Status</th>
+                          <th>Date</th>
+                          <th>Total</th>
+                          <th>Payer</th>
+                          <th>Reçu</th>
+                          <th>Identifiant</th>
+                        </tr>
+                      </thead>
+                      <tbody id="supplierTableCommande">
+                        <!-- Injecté par JS -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div th:replace="~{partials/_footer :: footer}"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script th:src="@{/assets/vendors/js/vendor.bundle.base.js}"></script>
+  <script th:src="@{/assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.js}"></script>
+  <script th:src="@{/assets/js/off-canvas.js}"></script>
+  <script th:src="@{/assets/js/template.js}"></script>
+  <script th:src="@{/assets/js/settings.js}"></script>
+  <script th:src="@{/assets/js/hoverable-collapse.js}"></script>
+  <script th:src="@{/assets/js/todolist.js}"></script>
+
+  <!-- Supplier Orders Script -->
+  <script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+      const buttons = document.querySelectorAll(".supplier-btn");
+
+      buttons.forEach(btn => {
+        btn.addEventListener("click", function () {
+          const selectedSupplier = this.getAttribute("data-name");
+          const tbody = document.querySelector("#supplierTableCommande");
+          tbody.innerHTML = '';
+
+          fetch(`/api/filtreSupplier?supplier=${encodeURIComponent(selectedSupplier)}`)
+            .then(response => {
+              if (!response.ok) throw new Error("Erreur lors du chargement des données");
+              return response.json();
+            })
+            .then(data => {
+              if (!data || data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-gray-500">Aucune donnée disponible pour ce fournisseur.</td></tr>`;
+                return;
+              }
+
+              data.forEach(commande => {
+                const tr = document.createElement("tr");
+                const billedColor = commande.perBilled > 0 ? '#00ff22' : '#929392';
+                const receivedColor = commande.perReceived > 0 ? '#00ff22' : '#929392';
+
+                let statusClass = "text-gray-700 bg-gray-100 dark:text-gray-100 dark:bg-gray-700";
+                switch (commande.status.toLowerCase()) {
+                  case "to receive":
+                    statusClass = "dark:text-white dark:bg-orange-600";
+                    break;
+                  case "to bill":
+                    statusClass = "text-purple-700 bg-purple-100 dark:text-purple-100 dark:bg-purple-700";
+                    break;
+                  case "completed":
+                    statusClass = "dark:bg-green-700 dark:text-green-100";
+                    break;
+                  case "failed":
+                    statusClass = "dark:text-red-100 dark:bg-red-700";
+                    break;
+                  case "draft":
+                    statusClass = "dark:text-gray-100 dark:bg-gray-700";
+                    break;
+                }
+
+                tr.innerHTML = `
+                  <td>
+                    <div class="flex items-center text-sm">
+                      <div class="relative hidden w-8 h-8 mr-3 rounded-full md:block">
+                        <div class="w-10 h-10 flex items-center justify-center rounded-full bg-purple-500 text-white font-bold text-sm uppercase shadow-md">
+                          ${commande.supplierName.substring(0, 2).toUpperCase()}
+                        </div>
+                      </div>
+                      <div>
+                        <p class="font-semibold">${commande.supplierName}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="px-2 py-1 font-semibold leading-tight rounded-full ${statusClass}">
+                      ${commande.status}
+                    </span>
+                  </td>
+                  <td>${commande.modified}</td>
+                  <td>${commande.total} $</td>
+                  <td>
+                    <div class="progress-bar">
+                      <div class="progress" style="width: 100%; background-color: ${billedColor};"></div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="progress-bar">
+                      <div class="progress" style="width: 100%; background-color: ${receivedColor};"></div>
+                    </div>
+                  </td>
+                  <td>${commande.name}</td>
+                `;
+
+                tbody.appendChild(tr);
+              });
+            })
+            .catch(error => {
+              console.error("Erreur :", error);
+              tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-red-500">Erreur de chargement des données.</td></tr>`;
+            });
+        });
+      });
+    });
+  </script>
+
+</body>
+</html>

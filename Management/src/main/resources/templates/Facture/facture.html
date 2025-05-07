@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>ERP Next</title>
+    <script src="/assets/js/sweetAlert.min.js"></script>
+    <link rel="stylesheet" href="/assets/Windy/public/assets/css/tailwind.output.css" />
+    <script src="/assets/Windy/public/assets/js/init-alpine.js"></script>
+    <style>
+      #styleDeconnexion{
+        position: fixed;
+        top: 95vh;
+        left: 1vw;
+      }
+      .logo {
+        width: 40px;
+        }
+    /* Backdrop */
+    #modalBackdrop {
+      /* déjà en fixed inset-0 z-30 flex */
+      background-color: rgba(0, 0, 0, 0.6);
+    }
+
+    /* Modal container */
+    #modal {
+      /* Taille et centrage */
+      max-width: 28rem;         /* ~448px */
+      width: 100%;
+      margin: auto;
+      padding: 1.5rem;          /* 24px */
+      border-radius: 0.75rem;   /* 12px */
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      /* Animation d’apparition */
+      transform: translateY(1rem);
+      transition: transform 0.2s ease-out, opacity 0.2s ease-out;
+      opacity: 0;
+    }
+    #modalBackdrop.active #modal {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Header (close button) */
+    #modal header {
+      display: flex;
+      justify-content: flex-end;
+    }
+    #modal header button {
+      width: 2rem;   /* 32px */
+      height: 2rem;
+      line-height: 2rem;
+      text-align: center;
+      border-radius: 9999px;
+      transition: background-color 0.2s;
+    }
+    #modal header button:hover {
+      background-color: rgba(0,0,0,0.05);
+    }
+
+    /* Title */
+    #modal .perso > p {
+      margin-bottom: 1.25rem;  /* 20px */
+      font-size: 1.125rem;     /* 18px */
+      text-align: center;
+    }
+
+    /* Form groups spacing */
+    #modal .perso label {
+      display: block;
+      margin-top: 1rem;        /* 16px */
+    }
+    #modal .perso .flex.gap-4 {
+      gap: 1rem;               /* 16px entre colonnes */
+    }
+
+    /* Inputs/selects full width et focus */
+    #modal input.form-input,
+    #modal select.form-select {
+      width: 100%;
+      padding: 0.5rem;         /* 8px */
+      border-radius: 0.375rem; /* 6px */
+      border: 1px solid #d1d5db; /* gray-300 */
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    #modal input:focus,
+    #modal select:focus {
+      border-color: #7c3aed;   /* purple-600 */
+      box-shadow: 0 0 0 2px rgba(124,58,237,0.2);
+      outline: none;
+    }
+
+    /* Slider */
+    #modal input[type="range"] {
+      flex: 1;
+      height: 0.25rem;         /* 4px */
+      background: #e5e7eb;     /* gray-200 */
+      border-radius: 9999px;
+      accent-color: #7c3aed;   /* purple-600 for slider thumb */
+    }
+
+    /* Bouton Payer */
+    #payerBtn {
+      display: block;
+      width: 100%;
+      padding: 0.75rem;         /* 12px */
+      font-size: 1rem;          /* 16px */
+      border-radius: 0.5rem;    /* 8px */
+      background-color: #7c3aed;   /* purple-600 */
+      color: #fff;
+      font-weight: 600;
+      text-align: center;
+      transition: background-color 0.2s, box-shadow 0.2s;
+      margin: 1.5rem 0 0 0;     /* top spacing */
+    }
+    #payerBtn:hover {
+      background-color: #6b21a8; /* purple-700 */
+    }
+    #payerBtn:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.4);
+    }
+</style>
+
+    </style>
+      <link rel="stylesheet" th:href="@{/assets/vendors/feather/feather.css}">
+      <link rel="stylesheet" th:href="@{/assets/vendors/mdi/css/materialdesignicons.min.css}">
+      <link rel="stylesheet" th:href="@{/assets/vendors/ti-icons/css/themify-icons.css}">
+      <link rel="stylesheet" th:href="@{/assets/vendors/font-awesome/css/font-awesome.min.css}">
+      <link rel="stylesheet" th:href="@{/assets/vendors/typicons/typicons.css}">
+      <link rel="stylesheet" th:href="@{/assets/vendors/simple-line-icons/css/simple-line-icons.css}">
+      <link rel="stylesheet" th:href="@{/assets/vendors/css/vendor.bundle.base.css}">
+      <link rel="stylesheet" th:href="@{/assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.css}">
+      <link rel="stylesheet" th:href="@{/assets/css/style.css}">
+      <link rel="shortcut icon" th:href="@{/assets/images/favicon.png}" />
+  </head>
+  <body class="with-welcome-text">
+    <div class="container-scroller">
+      
+      <!-- partial:partials/_navbar.html -->
+      <div th:replace="~{partials/_navbar :: navbar(${user})}"></div>
+      
+      <!-- partial -->
+      <div class="container-fluid page-body-wrapper">
+        <!-- partial:partials/_sidebar.html -->
+        <div th:replace="~{partials/_sidebar :: sidebar}"></div>
+        
+        <!-- partial -->
+        <div class="main-panel">
+          <div class="content-wrapper">
+            <div class="row">
+               <!-- Striped Table -->
+               <div class="col-lg-12 grid-margin stretch-card">
+                <div class="card">
+                  <div class="card-body">
+                    <h4 class="card-title">Invoices</h4>
+                    <p class="card-description">purchase <code>.invoices</code></p>
+                    <div class="table-responsive">
+                      <table class="w-full whitespace-no-wrap" id="TableFacture">
+                        <thead>
+                          <tr class="text-xs font-semibold tracking-wide text-left text-gray-500 uppercase border-b dark:border-gray-700 bg-gray-50 dark:text-gray-400 dark:bg-gray-800">
+                            <th class="px-4 py-3">Fournisseur</th>
+                            <th class="px-4 py-3">Statut</th>
+                            <th class="px-4 py-3">Date</th>
+                            <th class="px-4 py-3">Total</th>
+                            <th class="px-4 py-3">Montant payé</th>
+                            <th class="px-4 py-3">Montant impayé</th>
+                            <th class="px-4 py-3">IDENTIFIANT</th>
+                            <th class="px-4 py-3">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y dark:divide-gray-700 dark:bg-gray-800">
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="grid px-4 py-3 text-xs font-semibold tracking-wide text-gray-500 uppercase border-t dark:border-gray-700 bg-gray-50 sm:grid-cols-9 dark:text-gray-400 dark:bg-gray-800">
+                      <span class="flex items-center col-span-3">
+                        Facture ERPNext dans New App
+                      </span>
+                      <span class="col-span-2"></span>
+                    </div>
+                  </div>
+              </div>
+            </main>
+          </div>
+      </div>
+      <!-- partial:partials/_footer.html -->
+      <div th:replace="~{partials/_footer :: footer}"></div>
+
+      <div id="modalBackdrop" class="fixed inset-0 z-30 flex items-end bg-black bg-opacity-50 sm:items-center sm:justify-center" style="display: none;">
+        <!-- Modal -->
+        <div class="w-full px-6 py-4 overflow-hidden bg-white rounded-t-lg dark:bg-gray-800 sm:rounded-lg sm:m-4 sm:max-w-xl" role="dialog" id="modal">
+          <!-- Remove header if you don't want a close icon. Use modal body to place modal tile. -->
+          <header class="flex justify-end">
+            <button id="closeModalBtn" class="inline-flex items-center justify-center w-6 h-6 text-gray-400 transition-colors duration-150 rounded dark:hover:text-gray-200 hover:text-gray-700" aria-label="close">
+              <svg
+                class="w-4 h-4"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+                role="img"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                  clip-rule="evenodd"
+                  fill-rule="evenodd"
+                ></path>
+              </svg>
+            </button>
+          </header>
+          <!-- Modal body -->
+          <div class="mt-4 mb-6 perso">
+            <!-- Modal title -->
+            <p class="mb-5 text-lg font-semibold text-gray-700 dark:text-gray-300">Effectuer un paiement :</p>
+            <!-- Label dynamique -->
+            <div class="mt-5 text-sm text-gray-700 dark:text-gray-400 CHANGEMENTICI" style="margin-top:15px;">
+              <div class="flex gap-4 w-full">
+                <label class="block text-sm flex-1 pr-2">
+                  <span class="text-gray-700 dark:text-gray-400">Payment Type</span>
+                  <input
+                    class="block w-full mt-1 text-sm dark:border-gray-600 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray form-input"
+                    value="Pay" disabled
+                  />
+                </label>
+              
+                <label class="block text-sm flex-1 pl-2">
+                  <span class="text-gray-700 dark:text-gray-400">Party Type</span>
+                  <input
+                    class="block w-full mt-1 text-sm dark:border-gray-600 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray form-input"
+                    value="Supplier" disabled
+                  />
+                </label>
+              </div>
+              
+              <label class="block text-sm" style="margin-top:15px;">
+                <span class="text-gray-700 dark:text-gray-400">Party</span>
+                <input id="partyInput" class="block w-full mt-1 text-sm dark:border-gray-600 dark:bg-gray-700 focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:text-gray-300 dark:focus:shadow-outline-gray form-input" value="Supplier" disabled/>
+              </label>
+
+              <label class="block mt-4 text-sm">
+                <span class="text-gray-700 dark:text-gray-400">Paid From</span>
+                <select id="paidFrom" class="block w-full mt-1 text-sm dark:text-gray-300 dark:border-gray-600 dark:bg-gray-700 form-select focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:focus:shadow-outline-gray">
+                  <option name="Cash - Y" value="Cash - Y">1110 - Cash - Y</option>
+                  <option name="Bank Account - Y" value="Bank Account - Y">Bank Account - Y</option>
+                </select>
+              </label>
+
+              <label class="block mt-4 text-sm">
+                <span class="text-gray-700 dark:text-gray-400">Paid To</span>
+                <select id="paidTo" class="block w-full mt-1 text-sm dark:text-gray-300 dark:border-gray-600 dark:bg-gray-700 form-select focus:border-purple-400 focus:outline-none focus:shadow-outline-purple dark:focus:shadow-outline-gray">
+                  <option name="Creditors - Y" value="Creditors - Y">2110 - Creditors - Y</option>
+                </select>
+              </label>
+              <label class="block mt-4 text-sm">
+                <span class="text-gray-700 dark:text-gray-400">Somme :</span>
+                <div class="flex items-center gap-4 mt-2">
+                  <!-- Slider -->
+                  <input
+                    id="slider"
+                    type="range"
+                    min="0"
+                    max="1000"
+                    value="1000"
+                    class="w-full"
+                    oninput="updateMontant(this.value)"
+                  />
+              
+                  <!-- Montant affiché -->
+                  <span id="montant" class="text-gray-800 dark:text-gray-400 font-semibold">1000$</span>
+                </div>
+              </label>
+            </div>
+            <button id="payerBtn" class="mt-4 px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-400">Payer</button>
+          </div>
+        </div>
+      </div>
+      
+      <script th:src="@{/assets/vendors/js/vendor.bundle.base.js}"></script>
+      <script th:src="@{/assets/vendors/bootstrap-datepicker/bootstrap-datepicker.min.js}"></script>
+      <script th:src="@{/assets/js/off-canvas.js}"></script>
+      <script th:src="@{/assets/js/template.js}"></script>
+      <script th:src="@{/assets/js/settings.js}"></script>
+      <script th:src="@{/assets/js/hoverable-collapse.js}"></script>
+      <script th:src="@{/assets/js/todolist.js}"></script>
+
+      <script th:inline="javascript">
+        let currentName = "";
+        document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+
+        function updateMontant(val) {
+          document.getElementById("montant").textContent = val + "$";
+        }
+
+        function openModal(name,suppName,outstandingAmount) {
+          // Mettre à jour la valeur du champ "Party"
+          document.getElementById("partyInput").value = suppName;
+          currentName = name;
+
+          // Mettre à jour le slider
+          const slider = document.getElementById("slider");
+          slider.max = outstandingAmount;
+          slider.value = outstandingAmount;
+
+          // Mettre à jour l’affichage du montant
+          updateMontant(outstandingAmount);
+
+          const modalBackdrop = document.getElementById("modalBackdrop");
+          modalBackdrop.style.display = "flex"; // Affiche le modal
+        }
+
+        function closeModal() {
+          const modalBackdrop = document.getElementById("modalBackdrop");
+          modalBackdrop.style.display = "none"; 
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+          const tbody = document.querySelector("#TableFacture tbody");
+          tbody.innerHTML = ''; 
+        
+          let urlFacture = `/api/AllFacture`;
+        
+          fetch(urlFacture, {
+            method: "GET",
+          })
+            .then(response => {
+              if (!response.ok) throw new Error("Erreur lors du chargement des données");
+              return response.json();
+            })
+            .then(data => {
+              if (!data || data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-gray-500">Aucune facture disponible dans ERPNext.</td></tr>`;
+                return;
+              }
+        
+              // Si des données sont présentes, on les affiche
+              data.forEach(facture => {
+                const tr = document.createElement("tr");
+                tr.className = "text-gray-700 dark:text-gray-400";
+                let statusClass = "text-gray-700 bg-gray-100 dark:text-gray-100 dark:bg-gray-700";
+                let avance = facture.grandTotal - facture.outstandingAmount;
+
+                switch (facture.status.toLowerCase()) {
+                  case "draft": //La facture est encore à l'état de brouillon (non soumise).
+                    statusClass = "dark:text-gray-100 dark:bg-gray-700";
+                    break;
+                  case "submitted": //La facture a été soumise mais pas encore entièrement réglée.
+                    statusClass = "dark:bg-green-700 dark:text-green-100";
+                    break;
+                  case "unpaid": //La facture a été soumise mais aucun paiement n’a encore été enregistré.
+                    statusClass = "dark:text-white dark:bg-orange-600";
+                    break;
+                  case "partly paid": //Un paiement partiel a été effectué. Il reste un solde dû.
+                    statusClass = "dark:text-white dark:bg-orange-600";
+                    break;
+                  case "cancelled": //La facture a été annulée.
+                    statusClass = "dark:text-red-100 dark:bg-red-700";
+                    break;
+                  case "overdue": //La facture est impayée et la date d'échéance est dépassée.
+                    statusClass = "dark:text-red-100 dark:bg-red-700";
+                    break;
+                  case "paid": //	La facture a été entièrement réglée.
+                    statusClass = "dark:bg-green-700 dark:text-green-100";
+                    break;
+                }
+                
+                let editButtonHTML = '<td class="px-4 py-3 text-sm"></td>';
+
+                if (facture.status.toLowerCase() === "unpaid" || facture.status.toLowerCase() === "partly paid" ) {
+                  editButtonHTML = `
+                    <button class="openModalBtn flex items-center justify-between px-2 py-2 text-sm font-medium leading-5 text-purple-600 rounded-lg dark:text-gray-400 focus:outline-none focus:shadow-outline-gray" aria-label="Edit" style="margin-top:10px;" data-facture-outstandingAmount="${facture.outstandingAmount}" data-facture-supplierName="${facture.supplierName}" data-facture-name="${facture.name}">
+                      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M2 4a2 2 0 012-2h16a2 2 0 012 2v3H2V4zm0 5h20v11a2 2 0 01-2 2H4a2 2 0 01-2-2V9zm4 5a1 1 0 000 2h4a1 1 0 100-2H6z" />
+                      </svg>                      
+                    </button>
+                  `;
+                }                
+
+                tr.innerHTML = `
+                  <td class="px-4 py-3">
+                    <div class="flex items-center text-sm">
+                      <div class="relative hidden w-8 h-8 mr-3 rounded-full md:block">
+                        <div class="mt-1 w-10 h-10 flex items-center justify-center rounded-full bg-purple-500 text-white font-bold text-sm uppercase shadow-md shadow-gray-500">
+                          <span>${facture.supplierName.substring(0, 2).toUpperCase()}</span>
+                        </div>
+                      </div>
+                      <div>
+                        <p class="font-semibold">${facture.supplierName}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 text-xs">
+                    <span class="px-2 py-1 font-semibold leading-tight text-green-700 bg-green-100 rounded-full ${statusClass}">
+                      ${facture.status}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 text-sm">${facture.modified}</td>
+                  <td class="px-4 py-3 text-sm">${facture.grandTotal} $</td>
+                  <td class="px-4 py-3 text-sm">${avance} $</td>          
+                  <td class="px-4 py-3 text-sm">${facture.outstandingAmount} $</td>           
+                  <td class="px-4 py-3 text-sm">${facture.name}</td>
+                  ${editButtonHTML}
+                `;
+        
+                tbody.appendChild(tr);
+              });
+            })
+            .catch(error => {
+              console.error("Erreur :", error);
+              tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-red-500">Erreur de chargement des données. Veuillez réessayer plus tard.</td></tr>`;
+            });
+
+            tbody.addEventListener("click", function (event) {
+              if (event.target.closest(".openModalBtn")) {
+                const button = event.target.closest(".openModalBtn");
+                const name = button.getAttribute("data-facture-name");
+                const suppName = button.getAttribute("data-facture-supplierName");
+                const outstandingAmount = button.getAttribute("data-facture-outstandingAmount");
+                openModal(name,suppName,outstandingAmount);
+              }
+            });
+          
+        });
+      
+        document.getElementById("payerBtn").addEventListener("click", function () {
+          const party = document.getElementById("partyInput").value;
+          const montant = document.getElementById("slider").value;
+        
+          const paidFrom = document.getElementById("paidFrom").value;
+          const paidTo = document.getElementById("paidTo").value;
+        
+          const data = {
+            name: currentName,
+            party: party,
+            montant: montant,
+            paidFrom: paidFrom,
+            paidTo: paidTo
+          };
+
+          fetch("/api/paymentEntry", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+          })
+          .then(response => {
+            if (response.ok) {
+              closeModal();
+              swal("Succès", "Paiement vers "+party+" réussi.", "success").then(() => {
+                location.reload();
+              });
+              
+            } else {
+              throw new Error("Erreur lors de l'envoi des données");
+            }
+          })
+          .catch(error => {
+            swal("Erreur", "Erreur fetch :"+error, "error");
+          });
+        });
+        
+      
+      </script>
+  </body>
+</html>

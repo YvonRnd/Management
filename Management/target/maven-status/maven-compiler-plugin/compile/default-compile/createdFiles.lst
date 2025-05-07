@@ -1,0 +1,8 @@
+com\example\erpnext\services\Purchase_orderService.class
+com\example\erpnext\services\SupplierService.class
+com\example\erpnext\services\Purchase_invoiceService.class
+com\example\erpnext\ErpnextApplication.class
+com\example\erpnext\config\AppConfig$1.class
+com\example\erpnext\services\Supplier_quotationService.class
+com\example\erpnext\controller\ApiController.class
+com\example\erpnext\config\AppConfig.class

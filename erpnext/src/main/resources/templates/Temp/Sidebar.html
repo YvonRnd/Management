@@ -1,0 +1,62 @@
+<aside class="z-20 hidden w-64 overflow-y-auto bg-white dark:bg-gray-800 md:block flex-shrink-0">
+    <div class="py-4 text-gray-500 dark:text-gray-400">
+        <a class="ml-6 text-lg font-bold flex items-center gap-2 " th:href="@{/home}">
+            <img src="/assets/images/erpnext-logo.svg" class="logo mr-3" alt="Logo">
+            <span>ERP NewApp</span>
+        </a>              
+        <ul class="mt-6">
+            <li class="relative py-3" th:classappend="${sidebar} == 'Fournisseur' ? 'px-3' : 'px-6'">
+                <a class="inline-flex items-center w-full text-sm font-semibold text-gray-800 transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 dark:text-gray-100" th:classappend="${sidebar} == 'Fournisseur' ? 'p-3 rounded-lg bg-white dark:bg-gray-800 shadow-md hover:shadow-lg hover:bg-blue-500 hover:text-white' : ''" th:href="@{/fournisseur}">
+                    <svg
+                        class="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M3 9l1-4h16l1 4" />
+                        <path d="M4 9v10a1 1 0 001 1h14a1 1 0 001-1V9" />
+                        <path d="M16 13a4 4 0 01-8 0" />
+                    </svg>
+                    <span class="ml-4">Fournisseur</span>
+                </a>
+            </li>
+            <li class="relative py-3" th:classappend="${sidebar} == 'Facture' ? 'px-3' : 'px-6'">
+                <a class="inline-flex items-center w-full text-sm font-semibold text-gray-800 transition-colors duration-150 hover:text-gray-800 dark:hover:text-gray-200 dark:text-gray-100" th:classappend="${sidebar} == 'Facture' ? 'p-3 rounded-lg bg-white dark:bg-gray-800 shadow-md hover:shadow-lg hover:bg-blue-500 hover:text-white' : ''" th:href="@{/facture}">
+                    <svg
+                        class="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <path d="M9 17H7a2 2 0 01-2-2V5a2 2 0 012-2h10a2 2 0 012 2v10a2 2 0 01-2 2h-2l-3 3-3-3z" />
+                        <path d="M9 7h6M9 11h6" />
+                    </svg>
+                    <span class="ml-4">Facture</span>
+                </a>
+            </li>
+        </ul>
+        <div id="styleDeconnexion">
+            <a class="inline-flex items-center w-full px-2 py-1 text-sm font-semibold transition-colors duration-150 rounded-md hover:bg-gray-100 hover:text-gray-800 dark:hover:bg-gray-800 dark:hover:text-gray-200" th:href="@{/logout}">
+                <svg
+                    class="w-4 h-4 mr-3"
+                    aria-hidden="true"
+                    fill="none"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                >
+                    <path d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+                </svg>
+                <span>Deconnexion</span>
+            </a>
+        </div>
+    </div>
+</aside>
